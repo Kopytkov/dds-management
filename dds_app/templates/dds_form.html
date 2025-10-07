@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{% if form.instance.pk %}Редактировать{% else %}Создать{% endif %} запись</h1>
+
+<!-- Общие ошибки формы -->
+{% if form.non_field_errors %}
+    <div class="alert alert-danger">
+        {{ form.non_field_errors }}
+    </div>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+        {{ form.created_date.label_tag }}
+        {{ form.created_date }}
+        {% if form.created_date.errors %}
+            <div class="text-danger">{{ form.created_date.errors }}</div>
+        {% endif %}
+    </div>
+    <div class="mb-3">
+        {{ form.status.label_tag }}
+        {{ form.status }}
+        {% if form.status.errors %}
+            <div class="text-danger">{{ form.status.errors }}</div>
+        {% endif %}
+    </div>
+    <div class="mb-3">
+        {{ form.type.label_tag }}
+        {{ form.type }}
+        {% if form.type.errors %}
+            <div class="text-danger">{{ form.type.errors }}</div>
+        {% endif %}
+    </div>
+    <div class="mb-3">
+        {{ form.category.label_tag }}
+        {{ form.category }}
+        {% if form.category.errors %}
+            <div class="text-danger">{{ form.category.errors }}</div>
+        {% endif %}
+    </div>
+    <div class="mb-3">
+        {{ form.subcategory.label_tag }}
+        {{ form.subcategory }}
+        {% if form.subcategory.errors %}
+            <div class="text-danger">{{ form.subcategory.errors }}</div>
+        {% endif %}
+    </div>
+    <div class="mb-3">
+        {{ form.amount.label_tag }}
+        {{ form.amount }}
+        {% if form.amount.errors %}
+            <div class="text-danger">{{ form.amount.errors }}</div>
+        {% endif %}
+    </div>
+    <div class="mb-3">
+        {{ form.comment.label_tag }}
+        {{ form.comment }}
+        {% if form.comment.errors %}
+            <div class="text-danger">{{ form.comment.errors }}</div>
+        {% endif %}
+    </div>
+
+    <!-- Поля с ошибками валидации (из clean()) -->
+    {% if form.errors %}
+        <div class="alert alert-danger">
+            <ul>
+                {% for field, errors in form.errors.items %}
+                    {% for error in errors %}
+                        <li>{{ field }}: {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a href="{% url 'dds_list' %}" class="btn btn-secondary">Отмена</a>
+</form>
+
+<script>
+    // Динамическая фильтрация без релоада (остаётся как есть)
+    document.getElementById('id_type').addEventListener('change', function() {
+        const typeId = this.value;
+        const categorySelect = document.getElementById('id_category');
+        const subcategorySelect = document.getElementById('id_subcategory');
+
+        categorySelect.innerHTML = '<option value="">Выберите категорию</option>';
+        subcategorySelect.innerHTML = '<option value="">Выберите подкатегорию</option>';
+
+        if (!typeId) return;
+
+        fetch(`/api/categories/?type_id=${typeId}`)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.id;
+                    option.textContent = cat.name;
+                    categorySelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Ошибка загрузки категорий:', error));
+    });
+
+    document.getElementById('id_category').addEventListener('change', function() {
+        const categoryId = this.value;
+        const subcategorySelect = document.getElementById('id_subcategory');
+
+        subcategorySelect.innerHTML = '<option value="">Выберите подкатегорию</option>';
+
+        if (!categoryId) return;
+
+        fetch(`/api/subcategories/?category_id=${categoryId}`)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(sub => {
+                    const option = document.createElement('option');
+                    option.value = sub.id;
+                    option.textContent = sub.name;
+                    subcategorySelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Ошибка загрузки подкатегорий:', error));
+    });
+</script>
+{% endblock %}

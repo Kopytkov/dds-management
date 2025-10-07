@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Удалить запись?</h1>
+<p>Вы уверены, что хотите удалить запись от {{ object.created_date }} на сумму {{ object.amount }} руб. ({{ object.type.name }}: {{ object.category.name }} / {{ object.subcategory.name }})?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Да, удалить</button>
+    <a href="{% url 'dds_list' %}" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}
